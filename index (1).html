@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corrida Maluka</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Racing+Sans+One&family=Oswald:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #F97316;
+      --orange-dark: #C2410C;
+      --orange-glow: rgba(249,115,22,0.35);
+      --yellow: #EAB308;
+      --red: #DC2626;
+      --green: #16A34A;
+      --white: #FFFFFF;
+      --black: #050505;
+      --dark1: #0A0A0A;
+      --dark2: #111111;
+      --dark3: #1A1A1A;
+      --gray: #888;
+      --card-bg: rgba(255,255,255,0.04);
+      --card-border: rgba(255,255,255,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* ─── GRAIN OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px 80px;
+      overflow: hidden;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, #1a0800 0%, var(--black) 70%);
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 120px;
+      background: linear-gradient(to bottom, transparent, var(--black));
+      pointer-events: none;
+    }
+
+    /* racing stripe diagonal */
+    .hero-stripe {
+      position: absolute;
+      width: 200%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--orange), var(--yellow), var(--orange), transparent);
+      top: 50%;
+      left: -50%;
+      transform: rotate(-8deg);
+      opacity: 0.15;
+    }
+
+    .hero-stripe-2 {
+      top: 52%;
+      opacity: 0.07;
+      height: 1px;
+    }
+
+    .logo-wrap {
+      animation: logoReveal 1s cubic-bezier(.22,1,.36,1) both;
+      margin-bottom: 12px;
+    }
+
+    @keyframes logoReveal {
+      from { opacity: 0; transform: translateY(-30px) scale(0.9); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .logo-main {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 22vw, 140px);
+      letter-spacing: 0.04em;
+      line-height: 0.9;
+      background: linear-gradient(180deg, #ffffff 30%, #f97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      filter: drop-shadow(0 0 40px rgba(249,115,22,0.5));
+    }
+
+    .logo-sub {
+      font-family: 'Racing Sans One', cursive;
+      font-size: clamp(28px, 9vw, 56px);
+      color: var(--orange);
+      letter-spacing: 0.15em;
+      text-transform: lowercase;
+      margin-top: -8px;
+      animation: logoReveal 1s .15s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .hero-tagline {
+      margin-top: 28px;
+      animation: fadeUp .8s .3s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .sponsor-bar {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 36px;
+      flex-wrap: wrap;
+      animation: fadeUp .8s .5s both;
+    }
+
+    .sponsor-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gray);
+      width: 100%;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .sponsor-logo {
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      transition: background .2s;
+    }
+
+    .sponsor-logo:hover { background: rgba(255,255,255,0.1); }
+
+    .sponsor-f1 {
+      color: var(--red);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.02em;
+    }
+
+    .sponsor-twitch { color: #9146FF; }
+    .sponsor-uber { color: var(--white); font-size: 16px; }
+    .sponsor-monster { color: #88C100; font-size: 20px; }
+
+    /* ─── SECTION BASE ─── */
+    section {
+      padding: 72px 24px;
+      position: relative;
+    }
+
+    .section-inner { max-width: 540px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(40px, 12vw, 72px);
+      line-height: 0.95;
+      letter-spacing: 0.03em;
+    }
+
+    /* ─── OBJETIVO ─── */
+    .objetivo {
+      background: linear-gradient(180deg, var(--black) 0%, #0d0300 50%, var(--black) 100%);
+    }
+
+    .objetivo-card {
+      margin-top: 28px;
+      background: linear-gradient(135deg, rgba(249,115,22,0.12), rgba(249,115,22,0.03));
+      border: 1px solid rgba(249,115,22,0.25);
+      border-radius: 20px;
+      padding: 32px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .objetivo-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle, rgba(249,115,22,0.2), transparent 70%);
+    }
+
+    .objetivo-highlight {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(36px, 11vw, 64px);
+      color: var(--orange);
+      line-height: 1;
+      display: block;
+      margin-top: 8px;
+    }
+
+    .objetivo-desc {
+      font-size: 16px;
+      color: #ccc;
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+
+    /* ─── DETALHES ─── */
+    .detalhes { background: var(--dark1); }
+
+    .dims-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .dim-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px 12px;
+      text-align: center;
+      transition: border-color .3s, background .3s;
+    }
+
+    .dim-card:hover {
+      border-color: var(--orange);
+      background: rgba(249,115,22,0.07);
+    }
+
+    .dim-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-bottom: 8px;
+    }
+
+    .dim-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--orange);
+      line-height: 1;
+    }
+
+    .dim-unit { font-size: 12px; color: var(--gray); margin-top: 4px; }
+
+    .alert-box {
+      margin-top: 28px;
+      background: rgba(220,38,38,0.1);
+      border: 1px solid rgba(220,38,38,0.35);
+      border-radius: 14px;
+      padding: 20px 20px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .alert-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+
+    .alert-text {
+      font-size: 14px;
+      color: #fca5a5;
+      line-height: 1.5;
+    }
+
+    .alert-text strong { color: var(--white); }
+
+    /* ─── DIVISÃO ─── */
+    .divisao {
+      background: linear-gradient(180deg, var(--black) 0%, #050a00 50%, var(--black) 100%);
+      text-align: center;
+    }
+
+    .grupos-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin: 36px 0;
+    }
+
+    .num-big {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(100px, 28vw, 180px);
+      line-height: 1;
+      color: var(--orange);
+      filter: drop-shadow(0 0 30px rgba(249,115,22,0.5));
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { filter: drop-shadow(0 0 30px rgba(249,115,22,0.5)); }
+      50%      { filter: drop-shadow(0 0 50px rgba(249,115,22,0.8)); }
+    }
+
+    .num-big-2 {
+      font-size: clamp(80px, 22vw, 140px);
+      color: var(--yellow);
+      filter: drop-shadow(0 0 20px rgba(234,179,8,0.4));
+    }
+
+    .grupos-sep {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(18px, 5vw, 28px);
+      color: var(--gray);
+      padding: 0 16px;
+      letter-spacing: 0.1em;
+      align-self: center;
+      padding-top: 10px;
+    }
+
+    .grupos-labels {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: -8px;
+    }
+
+    .grupos-label-item {
+      font-size: 12px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    /* ─── COMO SE INSCREVER ─── */
+    .como {
+      background: var(--dark1);
+    }
+
+    .steps-list {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: border-color .25s, transform .25s;
+    }
+
+    .step:hover { border-color: var(--orange); transform: translateX(4px); }
+
+    .step-num {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--orange);
+      color: var(--black);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-text { font-size: 15px; color: #ccc; line-height: 1.5; }
+    .step-text strong { color: var(--white); }
+
+    .food-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      background: rgba(249,115,22,0.12);
+      border: 1px solid rgba(249,115,22,0.3);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: var(--orange);
+    }
+
+    /* ─── FORM SECTION ─── */
+    .form-section {
+      background: linear-gradient(180deg, var(--black) 0%, #0d0300 100%);
+      padding-bottom: 0;
+    }
+
+    .form-card {
+      margin-top: 32px;
+      background: rgba(20,8,2,0.9);
+      border: 1px solid rgba(249,115,22,0.2);
+      border-radius: 24px;
+      padding: 32px 24px 36px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--orange), var(--yellow), var(--orange), transparent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+
+    .field-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      min-height: 52px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      color: var(--white);
+      font-size: 16px;
+      font-family: 'Inter', sans-serif;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color .25s, background .25s, box-shadow .25s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .field-input::placeholder { color: rgba(255,255,255,0.25); }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--orange);
+      background: rgba(249,115,22,0.06);
+      box-shadow: 0 0 0 3px rgba(249,115,22,0.12);
+    }
+
+    .field-input.error, .field-select.error {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.15);
+    }
+
+    .field-select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23f97316' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 44px; }
+
+    .field-select option { background: #1a1a1a; color: var(--white); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .btn-confirm {
+      width: 100%;
+      min-height: 56px;
+      margin-top: 24px;
+      background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      border: none;
+      border-radius: 14px;
+      color: var(--white);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 24px rgba(249,115,22,0.3);
+    }
+
+    .btn-confirm::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    .btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(249,115,22,0.45); }
+    .btn-confirm:hover::before { opacity: 1; }
+    .btn-confirm:active { transform: translateY(0); }
+
+    .btn-confirm.loading { pointer-events: none; opacity: 0.7; }
+
+    .btn-confirm .btn-text { display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: none;
+    }
+
+    .btn-confirm.loading .spinner { display: block; }
+    .btn-confirm.loading .btn-label { opacity: 0.7; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── SUCCESS TOAST ─── */
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: #052e16;
+      border: 1px solid #16a34a;
+      border-radius: 14px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      color: #86efac;
+      z-index: 10000;
+      max-width: calc(100vw - 48px);
+      transition: transform .4s cubic-bezier(.22,1,.36,1);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast-icon { font-size: 22px; flex-shrink: 0; }
+
+    /* ─── PILOTOS SECTION ─── */
+    .pilotos-section {
+      background: var(--dark1);
+      padding-top: 60px;
+    }
+
+    .pilotos-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .pilotos-count {
+      background: rgba(249,115,22,0.15);
+      border: 1px solid rgba(249,115,22,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      color: var(--orange);
+      letter-spacing: 0.08em;
+    }
+
+    .pilotos-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 60px;
+    }
+
+    .piloto-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px 16px;
+      align-items: center;
+      animation: cardIn .4s cubic-bezier(.22,1,.36,1) both;
+      transition: border-color .25s;
+    }
+
+    .piloto-card:hover { border-color: rgba(249,115,22,0.3); }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .piloto-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      color: var(--white);
+      flex-shrink: 0;
+      grid-row: span 2;
+    }
+
+    .piloto-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .piloto-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .piloto-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      color: var(--gray);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .piloto-tag.food {
+      background: rgba(249,115,22,0.1);
+      color: #fdba74;
+      border-color: rgba(249,115,22,0.2);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--gray);
+    }
+
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; line-height: 1.5; }
+
+    /* ─── ATENÇÃO SECTION ─── */
+    .atencao {
+      background: var(--black);
+      padding: 60px 24px;
+    }
+
+    .atencao-card {
+      background: rgba(10,4,0,0.95);
+      border: 1px solid rgba(249,115,22,0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .atencao-header {
+      background: linear-gradient(135deg, rgba(249,115,22,0.2), rgba(249,115,22,0.05));
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(249,115,22,0.15);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .atencao-title-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--orange);
+      letter-spacing: 0.08em;
+    }
+
+    .atencao-steps {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .atencao-step {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .atencao-step:last-child { border-bottom: none; }
+
+    .atencao-step-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: rgba(249,115,22,0.12);
+      border: 1px solid rgba(249,115,22,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .atencao-step-text { font-size: 14px; color: #bbb; line-height: 1.55; }
+    .atencao-step-text strong { color: var(--white); }
+
+    .atencao-footer {
+      background: linear-gradient(135deg, rgba(22,163,74,0.1), rgba(22,163,74,0.03));
+      border-top: 1px solid rgba(22,163,74,0.2);
+      padding: 18px 24px;
+      font-size: 13px;
+      color: #86efac;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      background: var(--dark2);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 48px 24px 60px;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      background: linear-gradient(180deg, #fff 30%, var(--orange) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .footer-sub {
+      font-family: 'Racing Sans One', cursive;
+      font-size: 18px;
+      color: var(--orange);
+      letter-spacing: 0.15em;
+    }
+
+    /* ─── WHATSAPP FAB ─── */
+    .wa-fab {
+      position: fixed;
+      bottom: 28px;
+      right: 24px;
+      z-index: 1000;
+      width: 60px; height: 60px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 24px rgba(37,211,102,0.45);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .25s, box-shadow .25s;
+      border: none;
+    }
+
+    .wa-fab:hover { transform: scale(1.1); box-shadow: 0 8px 32px rgba(37,211,102,0.55); }
+    .wa-fab:active { transform: scale(0.97); }
+
+    .wa-fab svg { width: 32px; height: 32px; fill: white; }
+
+    /* ─── UTILS ─── */
+    @media (min-width: 600px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .field-group.full { grid-column: span 2; }
+    }
+
+    @media (min-width: 768px) {
+      section { padding: 88px 40px; }
+      .hero { padding: 80px 40px 100px; }
+    }
+
+    @media (min-width: 1024px) {
+      .section-inner { max-width: 680px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">🏁</span>
+  <span id="toast-msg">Inscrição confirmada! Redirecionando para o WhatsApp…</span>
+</div>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero" id="top">
+  <div class="hero-stripe"></div>
+  <div class="hero-stripe hero-stripe-2"></div>
+
+  <div class="logo-wrap">
+    <div class="logo-main">CORRIDA</div>
+    <div class="logo-sub">Maluka</div>
+  </div>
+
+  <div class="hero-tagline">
+    <p style="font-size:14px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gray);">Criatividade &amp; Trabalho em Equipe</p>
+  </div>
+
+  <div class="sponsor-bar">
+    <span class="sponsor-label">Patrocinado por</span>
+    <div class="sponsor-logo sponsor-f1">F1</div>
+    <div class="sponsor-logo sponsor-monster">M☆</div>
+    <div class="sponsor-logo sponsor-twitch">Twitch</div>
+    <div class="sponsor-logo sponsor-uber">Uber</div>
+  </div>
+</section>
+
+<!-- ══════════ OBJETIVO ══════════ -->
+<section class="objetivo" id="objetivo">
+  <div class="section-inner">
+    <span class="section-label">Missão</span>
+    <h2 class="section-title">OBJETIVO</h2>
+    <div class="objetivo-card">
+      <p style="font-size:15px;color:#aaa;line-height:1.6;">Demonstrar criatividade e colaboração através de um desafio técnico em grupo, colocando à prova o trabalho em equipe de cada piloto.</p>
+      <span class="objetivo-highlight">EQUIPE</span>
+      <p class="objetivo-desc">6 grupos divididos em 3 salas. Cada grupo recebe a missão de construir o melhor carro possível dentro das dimensões técnicas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ DETALHES TÉCNICOS ══════════ -->
+<section class="detalhes" id="detalhes">
+  <div class="section-inner">
+    <span class="section-label">Especificações</span>
+    <h2 class="section-title">DETALHES<br>TÉCNICOS</h2>
+
+    <div class="dims-grid">
+      <div class="dim-card">
+        <div class="dim-label">Comprimento</div>
+        <div class="dim-value">26</div>
+        <div class="dim-unit">cm máx</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-label">Largura</div>
+        <div class="dim-value">14</div>
+        <div class="dim-unit">cm máx</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-label">Altura</div>
+        <div class="dim-value">11</div>
+        <div class="dim-unit">cm máx</div>
+      </div>
+    </div>
+
+    <div class="alert-box" style="margin-top:24px;">
+      <div class="alert-icon">📌</div>
+      <div class="alert-text">
+        <strong>Lembrem-se:</strong> o carro deve ter um suporte para o palito de churrasco e o balão. Este é um requisito obrigatório para participar.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ DIVISÃO ══════════ -->
+<section class="divisao" id="divisao">
+  <div class="section-inner" style="text-align:center;">
+    <span class="section-label">Formato</span>
+    <h2 class="section-title">DIVIDIDOS EM</h2>
+
+    <div class="grupos-display">
+      <span class="num-big">6</span>
+      <div class="grupos-sep">GRUPOS<br>EM</div>
+      <span class="num-big num-big-2">3</span>
+    </div>
+
+    <div class="grupos-labels">
+      <span class="grupos-label-item">🏎️ Grupos</span>
+      <span class="grupos-label-item">🏟️ Salas</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ COMO SE INSCREVER ══════════ -->
+<section class="como" id="como">
+  <div class="section-inner">
+    <span class="section-label">Passo a passo</span>
+    <h2 class="section-title">COMO SE<br>INSCREVER?</h2>
+
+    <div class="steps-list">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>Preencha o formulário</strong> abaixo com seus dados completos e confirme sua presença.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          Traga <strong>1 litro de refrigerante</strong> ou <strong>500g de pipoca</strong> identificado com seu <strong>nome completo e turma</strong>.
+          <div class="food-badge">🥤 Refrigerante 1L &nbsp;|&nbsp; 🍿 Pipoca 500g</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong>Tire uma foto</strong> do alimento identificado e envie no WhatsApp da organização.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">
+          Após enviar a foto, <strong>avise para combinar a coleta</strong> com algum membro da organização.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-text">
+          Após a conferência, se tudo certo, você será <strong>colocado no grupo privado da Corrida Maluka</strong>. 🏁
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FORMULÁRIO ══════════ -->
+<section class="form-section" id="inscricao">
+  <div class="section-inner">
+    <span class="section-label">Inscrição</span>
+    <h2 class="section-title">PREENCHA O<br>FORMULÁRIO</h2>
+    <p style="margin-top:12px;font-size:14px;color:var(--gray);">Reserve 1 litro de refrigerante ou 500 gramas de pipoca.</p>
+
+    <div class="form-card">
+      <div class="form-grid" id="formGrid">
+
+        <div class="field-group full">
+          <label class="field-label" for="nome">Nome Completo</label>
+          <input class="field-input" id="nome" type="text" placeholder="Seu nome completo" autocomplete="name" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="sala">Sala</label>
+          <select class="field-select" id="sala">
+            <option value="">Selecionar</option>
+            <option>Sala A</option>
+            <option>Sala B</option>
+            <option>Sala C</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="serie">Série / Período</label>
+          <input class="field-input" id="serie" type="text" placeholder="Ex: 3º Ano" />
+        </div>
+
+        <div class="field-group full">
+          <label class="field-label" for="alimento">Alimento Doado</label>
+          <select class="field-select" id="alimento">
+            <option value="">Selecionar</option>
+            <option>1 Litro de Refrigerante</option>
+            <option>500g de Pipoca</option>
+          </select>
+        </div>
+
+      </div>
+
+      <button class="btn-confirm" id="btnConfirm" onclick="handleSubmit()">
+        <span class="btn-text">
+          <span class="spinner" id="spinner"></span>
+          <span class="btn-label" id="btnLabel">CONFIRMAR PRESENÇA</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PILOTOS CONFIRMADOS ══════════ -->
+<section class="pilotos-section" id="pilotos">
+  <div class="section-inner">
+    <div class="pilotos-header">
+      <div>
+        <span class="section-label" style="margin-bottom:4px;">Inscritos</span>
+        <h2 class="section-title" style="font-size:clamp(32px,9vw,52px);">PILOTOS<br>CONFIRMADOS</h2>
+      </div>
+      <div class="pilotos-count" id="pilotos-count">0 PILOTOS</div>
+    </div>
+
+    <div class="pilotos-list" id="pilotosList">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🏎️</div>
+        <p>Nenhum piloto inscrito ainda.<br>Seja o primeiro a entrar na corrida!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ATENÇÃO ══════════ -->
+<section class="atencao" id="atencao">
+  <div class="atencao-card">
+    <div class="atencao-header">
+      <span style="font-size:24px;">⚠️</span>
+      <span class="atencao-title-text">ATENÇÃO AO SE INSCREVER</span>
+    </div>
+    <div class="atencao-steps">
+      <div class="atencao-step">
+        <div class="atencao-step-icon">🏷️</div>
+        <div class="atencao-step-text">
+          O alimento deve estar <strong>identificado com algo mostrando seu nome completo e turma</strong>.
+        </div>
+      </div>
+      <div class="atencao-step">
+        <div class="atencao-step-icon">📸</div>
+        <div class="atencao-step-text">
+          <strong>Tire uma foto</strong> do alimento identificado e <strong>envie no WhatsApp da organização</strong>.
+        </div>
+      </div>
+      <div class="atencao-step">
+        <div class="atencao-step-icon">💬</div>
+        <div class="atencao-step-text">
+          Depois de enviar a foto, <strong>avise para combinar a coleta</strong> com algum membro da organização.
+        </div>
+      </div>
+    </div>
+    <div class="atencao-footer">
+      ✅ Após a conferência, se estiver tudo certo, você será colocado no <strong>grupo privado da Corrida Maluka</strong>!
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer class="footer">
+  <span class="footer-logo">CORRIDA</span>
+  <div class="footer-sub">Maluka</div>
+  <p style="margin-top:20px;font-size:12px;color:var(--gray);letter-spacing:0.1em;">CRIATIVIDADE &amp; TRABALHO EM EQUIPE</p>
+</footer>
+
+<!-- ══════════ WHATSAPP FAB ══════════ -->
+<a class="wa-fab" id="waFab" href="https://wa.me/5515998290856" target="_blank" rel="noopener" title="WhatsApp da organização">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+  </svg>
+</a>
+
+<script>
+  // ─── STORAGE KEY ───
+  const STORAGE_KEY = 'corrida_maluka_pilotos';
+
+  // ─── LOAD PILOTOS FROM LOCALSTORAGE ───
+  function loadPilotos() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch { return []; }
+  }
+
+  function savePilotos(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  // ─── RENDER LIST ───
+  function renderPilotos() {
+    const list = loadPilotos();
+    const container = document.getElementById('pilotosList');
+    const empty = document.getElementById('emptyState');
+    const counter = document.getElementById('pilotos-count');
+
+    counter.textContent = list.length + (list.length === 1 ? ' PILOTO' : ' PILOTOS');
+
+    if (list.length === 0) {
+      container.innerHTML = '';
+      container.appendChild(empty);
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+    container.innerHTML = '';
+
+    list.forEach(function(p, i) {
+      const initials = p.nome.split(' ').slice(0,2).map(function(w){ return w[0] || ''; }).join('').toUpperCase();
+      const card = document.createElement('div');
+      card.className = 'piloto-card';
+      card.style.animationDelay = (i * 0.04) + 's';
+      card.innerHTML =
+        '<div class="piloto-avatar">' + initials + '</div>' +
+        '<div class="piloto-name">' + escHtml(p.nome) + '</div>' +
+        '<div class="piloto-meta">' +
+          '<span class="piloto-tag">' + escHtml(p.sala) + '</span>' +
+          '<span class="piloto-tag">' + escHtml(p.serie) + '</span>' +
+          '<span class="piloto-tag food">🍱 ' + escHtml(p.alimento) + '</span>' +
+        '</div>';
+      container.appendChild(card);
+    });
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ─── VALIDATE ───
+  function validate() {
+    const fields = ['nome','sala','serie','alimento'];
+    let ok = true;
+    fields.forEach(function(id) {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) { el.classList.add('error'); ok = false; }
+      else el.classList.remove('error');
+    });
+    return ok;
+  }
+
+  // Clear error on input
+  ['nome','sala','serie','alimento'].forEach(function(id) {
+    document.getElementById(id).addEventListener('input', function() {
+      this.classList.remove('error');
+    });
+  });
+
+  // ─── HANDLE SUBMIT ───
+  function handleSubmit() {
+    if (!validate()) return;
+
+    const nome     = document.getElementById('nome').value.trim();
+    const sala     = document.getElementById('sala').value.trim();
+    const serie    = document.getElementById('serie').value.trim();
+    const alimento = document.getElementById('alimento').value.trim();
+
+    const btn = document.getElementById('btnConfirm');
+    const spinner = document.getElementById('spinner');
+    const label = document.getElementById('btnLabel');
+
+    // Loading state
+    btn.classList.add('loading');
+    spinner.style.display = 'block';
+    label.textContent = 'Confirmando…';
+
+    setTimeout(function() {
+      // Save to list
+      const list = loadPilotos();
+      list.push({ nome: nome, sala: sala, serie: serie, alimento: alimento, ts: Date.now() });
+      savePilotos(list);
+      renderPilotos();
+
+      // Reset form
+      ['nome','sala','serie','alimento'].forEach(function(id) {
+        document.getElementById(id).value = '';
+      });
+
+      // Reset button
+      btn.classList.remove('loading');
+      spinner.style.display = 'none';
+      label.textContent = 'CONFIRMAR PRESENÇA';
+
+      // Show toast
+      showToast('Inscrição confirmada! Abrindo WhatsApp…');
+
+      // Update WA FAB href
+      updateWaFab(nome, serie, sala, alimento);
+
+      // Scroll to pilotos
+      setTimeout(function() {
+        document.getElementById('pilotos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 600);
+
+      // Open WhatsApp
+      setTimeout(function() {
+        const msg = 'Olá! Sou ' + nome + ' da turma ' + serie + ', sala ' + sala + ', e irei trazer ' + alimento + ' 🎉';
+        const url = 'https://wa.me/5515998290856?text=' + encodeURIComponent(msg);
+        window.open(url, '_blank');
+      }, 1200);
+
+    }, 1100);
+  }
+
+  // ─── TOAST ───
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 3500);
+  }
+
+  // ─── UPDATE WA FAB ───
+  var lastEntry = null;
+
+  function updateWaFab(nome, serie, sala, alimento) {
+    lastEntry = { nome: nome, serie: serie, sala: sala, alimento: alimento };
+    const msg = 'Olá! Sou ' + nome + ' da turma ' + serie + ', sala ' + sala + ', e irei trazer ' + alimento + ' 🎉';
+    document.getElementById('waFab').href = 'https://wa.me/5515998290856?text=' + encodeURIComponent(msg);
+  }
+
+  // ─── INIT ───
+  renderPilotos();
+</script>
+</body>
+</html>
